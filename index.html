@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Salt Bill · calculator</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#F4EFE6;color:#1E1A16}
+.w{max-width:960px;margin:0 auto;padding:24px}
+h1{margin:0;font-size:30px}p.s{color:#6b5f52;margin:6px 0 20px}
+.g{display:grid;grid-template-columns:300px 1fr;gap:24px}@media(max-width:760px){.g{grid-template-columns:1fr}}
+.p{background:#fff;border:1px solid #e2d7c6;border-radius:10px;padding:16px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input{width:100%;padding:8px;font-size:16px;border:1px solid #cfc2ad;border-radius:6px;box-sizing:border-box}
+.big{font-size:56px;font-weight:800;color:#9C2A1E;line-height:1}.u{font-size:18px;color:#6b5f52}
+.sacks{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}.sk{width:22px;height:28px;background:#E9E2D4;border:1px solid #bfae92;border-radius:5px 5px 3px 3px}
+.sk.f{background:#fff;border-color:#9C2A1E}
+.msg{background:#DCF8C6;border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.45}
+.vn{background:#fff;border:1px dashed #bfae92;border-radius:10px;padding:12px 14px;font-size:14px}
+small{color:#7a6d5f}
+</style></head><body><div class="w">
+<h1>The Salt Bill</h1>
+<p class="s">Kilograms of salt a farm pours onto its own palms each day, and the evening bill the owner and pump worker receive. Prototype for Tatweer Hackathon Edition 2, Track 1: Environment. Default values are an example, to be measured on a real farm.</p>
+<div class="g">
+<form class="p" id="f">
+<label>Number of palms</label><input id="palms" type="number" value="300">
+<label>Water per palm today (L)</label><input id="lpp" type="number" value="300">
+<label>Well salinity, EC (mS/cm)</label><input id="ec" type="number" step="0.1" value="7.8">
+<label>Water the palms actually need (L/palm/day)</label><input id="need" type="number" value="190">
+<label>Worker's language</label>
+<select id="lang" style="width:100%;padding:8px;font-size:16px"><option>Urdu</option><option>Bengali</option><option>Malayalam</option><option>Hindi</option><option>Arabic</option></select>
+<p><small>Salt (g/L) ≈ EC × 0.64. This standard estimate is calibrated against one lab water test per well.</small></p>
+</form>
+<div>
+<div class="p">
+<div class="u">Salt poured onto the farm today</div>
+<div><span class="big" id="kg"></span> <span class="u">kg</span></div>
+<div class="u" id="sk"></div>
+<div class="sacks" id="sacks"></div>
+<div class="u" id="extra"></div>
+</div>
+<h3>Owner's WhatsApp bill (8 pm)</h3><div class="msg" id="bill"></div>
+<h3>Worker's voice note</h3><div class="vn" id="vn"></div>
+</div></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+function go(){
+ const palms=+$('palms').value||0,lpp=+$('lpp').value||0,ec=+$('ec').value||0,need=+$('need').value||0;
+ const L=palms*lpp,gpl=ec*0.64,kg=L*gpl/1000,kgNeed=palms*Math.min(need,lpp)*gpl/1000;
+ const over=lpp>0?Math.max(0,Math.round((lpp-need)/need*100)):0;
+ const sacks=kg/50;
+ $('kg').textContent=Math.round(kg).toLocaleString('en');
+ $('sk').textContent=`≈ ${sacks.toFixed(1)} sacks of 50 kg · ${Math.round(L).toLocaleString('en')} L at ${gpl.toFixed(1)} g/L`;
+ $('sacks').innerHTML=Array.from({length:Math.min(40,Math.ceil(sacks))},(_,i)=>`<div class="sk ${i<Math.ceil(kgNeed/50)?'':'f'}" title="50 kg"></div>`).join('');
+ $('extra').textContent=over>0?`White sacks: ${Math.round(kg-kgNeed)} kg more than the palms needed. That's ${Math.round((kg-kgNeed)*7).toLocaleString('en')} kg a week.`:'Within the palms\' need today.';
+ const mins=Math.max(10,Math.round(60*Math.min(1,need/Math.max(lpp,1))/5)*5);
+ $('bill').innerHTML=`🧂 <b>Salt bill · today</b><br>${Math.round(kg)} kg of salt onto your ${palms} palms.<br>${over>0?`That's <b>${over}% more water than needed</b>. ${Math.round(kg-kgNeed)} kg of it was avoidable.`:'Well done, no extra salt today.'}<br>Tomorrow's instruction has been sent to your worker.`;
+ $('vn').innerHTML=`🔊 <b>${$('lang').value}</b>, 15 seconds:<br>"Tomorrow, run the pump for ${mins} minutes per line, after sunset only. Skip the afternoon cycle."`;
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',go));go();
+}
+</script></body></html>
