@@ -1,60 +1,258 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Salt Bill · calculator</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Salt Bill: the salt your farm pours on its palms, every day</title>
+<meta name="description" content="A daily bill for the salt a farm pours onto its own date palms from salty well water, with a voice-note instruction for the worker at the pump. Tatweer Hackathon Edition 2, Track 1: Environment.">
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#F4EFE6;color:#1E1A16}
-.w{max-width:960px;margin:0 auto;padding:24px}
-h1{margin:0;font-size:30px}p.s{color:#6b5f52;margin:6px 0 20px}
-.g{display:grid;grid-template-columns:300px 1fr;gap:24px}@media(max-width:760px){.g{grid-template-columns:1fr}}
-.p{background:#fff;border:1px solid #e2d7c6;border-radius:10px;padding:16px}
-label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
-input{width:100%;padding:8px;font-size:16px;border:1px solid #cfc2ad;border-radius:6px;box-sizing:border-box}
-.big{font-size:56px;font-weight:800;color:#9C2A1E;line-height:1}.u{font-size:18px;color:#6b5f52}
-.sacks{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}.sk{width:22px;height:28px;background:#E9E2D4;border:1px solid #bfae92;border-radius:5px 5px 3px 3px}
-.sk.f{background:#fff;border-color:#9C2A1E}
-.msg{background:#DCF8C6;border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.45}
-.vn{background:#fff;border:1px dashed #bfae92;border-radius:10px;padding:12px 14px;font-size:14px}
-small{color:#7a6d5f}
-</style></head><body><div class="w">
-<h1>The Salt Bill</h1>
-<p class="s">Kilograms of salt a farm pours onto its own palms each day, and the evening bill the owner and pump worker receive. Prototype for Tatweer Hackathon Edition 2, Track 1: Environment. Default values are an example, to be measured on a real farm.</p>
-<div class="g">
-<form class="p" id="f">
-<label>Number of palms</label><input id="palms" type="number" value="300">
-<label>Water per palm today (L)</label><input id="lpp" type="number" value="300">
-<label>Well salinity, EC (mS/cm)</label><input id="ec" type="number" step="0.1" value="7.8">
-<label>Water the palms actually need (L/palm/day)</label><input id="need" type="number" value="190">
-<label>Worker's language</label>
-<select id="lang" style="width:100%;padding:8px;font-size:16px"><option>Urdu</option><option>Bengali</option><option>Malayalam</option><option>Hindi</option><option>Arabic</option></select>
-<p><small>Salt (g/L) ≈ EC × 0.64. This standard estimate is calibrated against one lab water test per well.</small></p>
-</form>
-<div>
-<div class="p">
-<div class="u">Salt poured onto the farm today</div>
-<div><span class="big" id="kg"></span> <span class="u">kg</span></div>
-<div class="u" id="sk"></div>
-<div class="sacks" id="sacks"></div>
-<div class="u" id="extra"></div>
-</div>
-<h3>Owner's WhatsApp bill (8 pm)</h3><div class="msg" id="bill"></div>
-<h3>Worker's voice note</h3><div class="vn" id="vn"></div>
-</div></div></div>
-<script>
-{
-const $=id=>document.getElementById(id);
-function go(){
- const palms=+$('palms').value||0,lpp=+$('lpp').value||0,ec=+$('ec').value||0,need=+$('need').value||0;
- const L=palms*lpp,gpl=ec*0.64,kg=L*gpl/1000,kgNeed=palms*Math.min(need,lpp)*gpl/1000;
- const over=lpp>0?Math.max(0,Math.round((lpp-need)/need*100)):0;
- const sacks=kg/50;
- $('kg').textContent=Math.round(kg).toLocaleString('en');
- $('sk').textContent=`≈ ${sacks.toFixed(1)} sacks of 50 kg · ${Math.round(L).toLocaleString('en')} L at ${gpl.toFixed(1)} g/L`;
- $('sacks').innerHTML=Array.from({length:Math.min(40,Math.ceil(sacks))},(_,i)=>`<div class="sk ${i<Math.ceil(kgNeed/50)?'':'f'}" title="50 kg"></div>`).join('');
- $('extra').textContent=over>0?`White sacks: ${Math.round(kg-kgNeed)} kg more than the palms needed. That's ${Math.round((kg-kgNeed)*7).toLocaleString('en')} kg a week.`:'Within the palms\' need today.';
- const mins=Math.max(10,Math.round(60*Math.min(1,need/Math.max(lpp,1))/5)*5);
- $('bill').innerHTML=`🧂 <b>Salt bill · today</b><br>${Math.round(kg)} kg of salt onto your ${palms} palms.<br>${over>0?`That's <b>${over}% more water than needed</b>. ${Math.round(kg-kgNeed)} kg of it was avoidable.`:'Well done, no extra salt today.'}<br>Tomorrow's instruction has been sent to your worker.`;
- $('vn').innerHTML=`🔊 <b>${$('lang').value}</b>, 15 seconds:<br>"Tomorrow, run the pump for ${mins} minutes per line, after sunset only. Skip the afternoon cycle."`;
-}
-document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',go));go();
-}
-</script></body></html>
+/* VOICE: plain, practical, a farm office. IDEA: a utility bill for salt. PICTURE: the bill and its pile of 50 kg sacks.
+   COLOUR: salt white, sand, palm green, well-water blue, one bill red. TYPE: system sans, tabular figures. LAYOUT: bill first, then why, then the week. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#F3EEE4,#14130F);--paper:light-dark(#FFFEFA,#1E1C17);--ink:light-dark(#1F1B16,#EEE8DC);--mute:light-dark(#6E6355,#A99E8E);
+ --line:light-dark(#DDD3C2,#3A352C);--red:light-dark(#A3261B,#F07A6B);--green:light-dark(#3F6B3A,#8DC184);--blue:light-dark(#1F5A7A,#7FBCE0);
+ --sand:light-dark(#E7DCC6,#3A3326);--wa:light-dark(#DCF8C6,#1F3A27);--sack:light-dark(#FFFFFF,#E9E4D8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+p{margin:.4em 0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--mute);max-width:70ch}
+button,.btn{font:600 15px/1 system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:16px system-ui,sans-serif;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+input[type=range]{accent-color:var(--red);padding:0}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:var(--sand);color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--paper);border-bottom:1px solid var(--line)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.top .wrap{grid-template-columns:1fr}}
+.top h1{font-size:clamp(36px,5vw,52px)}
+.top .lead{font-size:17px;margin-top:12px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bill{background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 14px 30px -18px rgba(60,40,10,.45);padding:22px 24px 18px;position:relative}
+.bill::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 6px 0,transparent 6px,var(--paper) 6.5px) 0 0/12px 8px repeat-x}
+.bill .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.bill .hd b{font-size:18px}.bill .hd span{color:var(--mute);font-size:13px;text-align:right}
+.amount{display:flex;align-items:baseline;gap:10px;margin:14px 0 2px}
+.amount .n{font-size:clamp(52px,8vw,76px);font-weight:800;color:var(--red);line-height:1;letter-spacing:-1px}
+.amount .u{font-size:20px;font-weight:700}
+.sub{color:var(--mute);font-size:14px}
+.sacks{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0 6px}
+.sk{width:24px;height:30px;border-radius:7px 7px 4px 4px;background:var(--sack);border:1.5px solid var(--ink);position:relative}
+.sk::before{content:"";position:absolute;left:5px;right:5px;top:3px;height:3px;border-top:1.5px solid var(--ink);border-radius:2px}
+.sk.x{border-color:var(--red);background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--red) 18%,transparent) 4px 6px)}
+.sk.x::before{border-color:var(--red)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:14px;border:1.5px solid var(--ink);border-radius:3px;vertical-align:-2px;margin-right:5px;background:var(--sack)}
+.key i.x{border-color:var(--red);background:color-mix(in srgb,var(--red) 18%,transparent)}
+.lines{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.lines td{padding:7px 0;border-top:1px dashed var(--line)}.lines td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.lines tr.tot td{border-top:2px solid var(--ink);font-weight:800}
+.warn{margin-top:10px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);font-size:14px;font-weight:600}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <span class="tag">Tatweer Hackathon · Track 1: Environment · prototype</span>
+      <h1 style="margin-top:12px">The Salt Bill</h1>
+      <p class="lead">Every litre of salty well water leaves its salt behind in the soil. Nobody sees it, so nobody changes. The Salt Bill turns a farm's pump readings into one number people feel, <b>kilograms of salt poured onto their own palms today</b>, and sends the worker at the pump one clear instruction in his own language.</p>
+      <div class="facts"><span class="tag">79% of Abu Dhabi groundwater is highly saline (EAD)</span><span class="tag">Feedback works best on the heaviest users</span></div>
+    </div>
+    <div class="bill" aria-live="polite">
+      <div class="hd"><b>🧂 Salt bill</b><span id="billFarm"></span></div>
+      <div class="amount"><span class="n" id="billKg">0</span><span class="u">kg of salt</span></div>
+      <div class="sub" id="billSub"></div>
+      <div class="sacks" id="billSacks" aria-hidden="true"></div>
+      <div class="key"><span><i></i>needed, with flushing water</span><span><i class="x"></i>avoidable</span><span>1 sack = 50 kg</span></div>
+      <table class="lines"><tbody id="billLines"></tbody></table>
+      <div id="billWarn"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.day{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.days{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.days button{flex:none;min-width:62px;padding:6px 8px;line-height:1.2;scroll-snap-align:start;font-weight:500}
+.days button small{display:block;font-size:11px;color:var(--mute)}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.days button[aria-pressed=true] small{color:inherit}
+.days button.billed{box-shadow:inset 0 -3px 0 var(--green)}
+.msgs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+@media(max-width:820px){.msgs{grid-template-columns:1fr}}
+.phone{background:var(--sand);border-radius:22px;padding:14px;border:1px solid var(--line)}
+.phone .who{font-size:13px;font-weight:700;color:var(--mute);margin:0 4px 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bubble{background:var(--wa);border-radius:12px 12px 12px 3px;padding:12px 14px;white-space:pre-wrap;font-size:15px;line-height:1.5;max-width:100%}
+.voice{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:12px;padding:10px 12px}
+.voice button{border-radius:99px;width:46px;padding:0;background:var(--green);color:#fff;border-color:var(--green);font-size:18px;flex:none}
+.wave{flex:1;height:30px;display:flex;align-items:center;gap:2px}
+.wave i{flex:1;background:var(--green);opacity:.55;border-radius:2px}
+.script{margin-top:10px;font-size:17px;line-height:1.7;background:var(--paper);border-radius:12px;padding:12px 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.row select{width:auto}
+.fine{font-size:13px;color:var(--mute)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>What arrives at 8 pm</h2>
+    <p class="lead">Pick any day of the farm's log. Week 1 is the baseline, before any bills. From week 2 the owner gets the bill and the worker gets tomorrow's instruction. Days with a green line are bill days.</p>
+    <div class="days" id="days" role="group" aria-label="Day of the log"></div>
+    <div class="msgs">
+      <div class="phone">
+        <div class="who"><span>WhatsApp · to the farm owner</span><span><select id="ownerLang" aria-label="Owner language"><option value="en">English</option><option value="ar">العربية</option></select></span></div>
+        <div class="bubble" id="ownerMsg"></div>
+        <div class="row"><button id="copyOwner">Copy bill</button><span class="fine" id="copyOwnerOk"></span></div>
+      </div>
+      <div class="phone">
+        <div class="who"><span>Voice note · to the worker at the pump</span><span><select id="workerLang" aria-label="Worker language"></select></span></div>
+        <div class="voice"><button id="play" aria-label="Play voice note">▶</button><div class="wave" id="wave" aria-hidden="true"></div><span class="fine" id="dur"></span></div>
+        <div class="script" id="workerMsg"></div>
+        <p class="fine" id="voiceNote">Non-English lines are draft translations, to be checked by a native speaker before any real farm uses them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.alt{background:var(--paper);border-block:1px solid var(--line)}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+@media(max-width:720px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.score div{border-top:3px solid var(--ink);padding-top:8px}
+.score b{display:block;font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+.score span{font-size:13px;color:var(--mute)}
+.score .good{border-color:var(--green)}.score .good b{color:var(--green)}
+.fig{position:relative;height:300px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="weekTitle">Two weeks of salt</h2>
+    <p class="lead">Each bar is one day's salt. The dark part is what the palms needed, including the extra water that flushes salt below the roots. The red part is the avoidable salt from overwatering.</p>
+    <div class="score" id="score"></div>
+    <div class="fig"><svg id="chart" role="img" aria-label="Kilograms of salt per day"></svg></div>
+    <div class="row"><button id="dlCsv">Download daily log (CSV)</button><span class="fine" id="dlOk"></span></div>
+  </div>
+</section>
+
+<style>
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.setup{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{font-size:19px;margin-bottom:4px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.well{border-top:1px dashed var(--line);margin-top:12px;padding-top:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.err{color:var(--red);font-size:14px;font-weight:600}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Your farm</h2>
+    <p class="lead">Change anything and the bill, the messages and the week update. Values marked <span class="tag">placeholder</span> must be confirmed for each farm.</p>
+    <div class="setup">
+      <form class="card" id="farmForm">
+        <h3>Farm and wells</h3>
+        <div class="g2">
+          <div><label for="fName">Farm name</label><input id="fName"></div>
+          <div><label for="fPalms">Date palms</label><input id="fPalms" type="number" min="1" inputmode="numeric"></div>
+          <div><label for="fNeed">Water a palm uses (L/day) <span class="tag">placeholder</span></label><input id="fNeed" type="number" min="1"></div>
+          <div><label for="fMethod">Irrigation</label><select id="fMethod"><option value="bubbler">Bubbler or basin (flood)</option><option value="drip">Drip</option></select></div>
+          <div><label for="fYield">Yield the owner aims for</label><select id="fYield"><option value="100">100% (strictest)</option><option value="90">90%</option><option value="75">75%</option></select></div>
+          <div><label for="fMax">Most minutes a pump may run</label><input id="fMax" type="number" min="10" step="10"></div>
+        </div>
+        <div id="wellsBox"></div>
+        <p class="fine">EC (salinity) comes from the probe; until then, from one handheld meter reading. Flow comes from the flow sensor, or from timing how long the pump takes to fill a known container.</p>
+      </form>
+      <div class="card">
+        <h3>Readings</h3>
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-src="sim">Simulated probe</button>
+          <button role="tab" aria-selected="false" data-src="csv">Paste probe log</button>
+        </div>
+        <div id="srcSim">
+          <p>Until the probe is on a real well, the app replays 14 days: 7 days of normal habits, then 7 days of bills where the worker follows the instruction on some days.</p>
+          <label for="sFollow">Days the worker follows the instruction: <b id="sFollowV"></b></label>
+          <input id="sFollow" type="range" min="0" max="100" step="10">
+          <label for="sHabit">Normal habit, compared with the need: <b id="sHabitV"></b></label>
+          <input id="sHabit" type="range" min="1" max="4" step="0.1">
+          <div class="row"><button id="reseed">Replay another fortnight</button></div>
+        </div>
+        <div id="srcCsv" hidden>
+          <p>One row per pump run. Use <b>minutes</b> (runtime logger) or <b>litres</b> (flow sensor). <b>ec</b> and <b>start</b> are optional.</p>
+          <textarea id="csvIn" spellcheck="false" aria-label="Probe log CSV"></textarea>
+          <div class="row"><button class="main" id="csvGo">Use this log</button><button id="csvSample">Fill an example</button><span class="err" id="csvErr" role="alert"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+@media(max-width:820px){.how{grid-template-columns:1fr}}
+.how div{border-top:3px solid var(--blue);padding-top:10px}
+.how h3{font-size:18px;margin-bottom:4px}
+.formula{background:var(--sand);border-radius:8px;padding:10px 12px;font-size:15px;margin:8px 0}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2>How the bill is worked out</h2>
+    <div class="how">
+      <div><h3>1. Salt in the water</h3><p>A probe on the well outlet measures salinity (EC) and how much water flows.</p><p class="formula">salt (kg) = litres × EC × 0.64 ÷ 1000</p><p class="fine">0.64 is the standard factor. We calibrate it per well against one lab water test.</p></div>
+      <div><h3>2. What the palms need</h3><p>Salty water needs some extra to flush salt below the roots, so the bill never just says "use less". It says use the right amount.</p><p class="formula">need = palm use ÷ (1 − flushing share)</p><p class="fine">Flushing share from FAO Irrigation and Drainage Paper 29, using the date palm's salt tolerance (threshold 4 dS/m in the root zone).</p></div>
+      <div><h3>3. One instruction</h3><p>Tomorrow's plan meets the need from the freshest well first, in the evening, and drops any afternoon cycle. It goes to the worker as a short voice note in his language.</p><p class="fine">The owner sees a weekly "salt saved" score against the baseline week.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.fb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.fb{grid-template-columns:1fr}}
+.choice{display:flex;gap:6px;flex-wrap:wrap}
+.choice label{margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--ink);font-size:15px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+.choice input{width:auto}
+ul.sim{padding-left:20px;margin:6px 0}ul.sim li{margin:4px 0}
+</style>
+<section class="band">
+  <div class="wrap fb">
+    <form class="card" id="fbForm">
+      <h3>Tester feedback</h3>
+      <p class="fine">Takes 2 minutes. It stays on this device until you copy it and send it to the team.</p>
+      <label for="fbRole">Your role (no name needed)</label><input id="fbRole" placeholder="for example: farm owner, farm worker, agriculture student">
+      <label>I understood what the salt bill means (1 to 5)</label>
+      <div class="choice" id="fbUnd"></div>
+      <label>Would this change how you water?</label>
+      <div class="choice" id="fbWould"></div>
+      <label for="fbLang">Which language should the voice note be in?</label><input id="fbLang">
+      <label for="fbProb">What confused you, or what is wrong?</label><textarea id="fbProb" style="font-family:inherit;font-size:16px"></textarea>
+      <div class="row"><button class="main" type="submit">Save and copy feedback</button><span class="fine" id="fbOk"></span></div>
+    </form>
+    <div>
+      <h3 style="font-size:19px">What is real and what is simulated</h3>
+      <ul class="sim">
+        <li><b>Real:</b> the salt and flushing-water maths, tomorrow's plan, the owner bill, the voice-note scripts, the weekly score, CSV import and export. 24 automated tests.</li>
+        <li><b>Simulated:</b> the probe readings. The demo replays 14 days for a 300-palm farm with two wells (EC 6.5 and 9.5 dS/m).</li>
+        <li><b>Placeholders:</b> palm water use, well flows and the evening start time. They must be measured on each farm.</li>
+        <li><b>Draft:</b> Urdu, Hindi, Bengali, Malayalam and Arabic lines, to be checked by native speakers. The voice uses the phone's own voices when it has them.</li>
+        <li><b>Not built yet:</b> the ESP32 probe on a real well (sketch in <code>firmware/</code>), and sending through WhatsApp.</li>
+      </ul>
+      <p class="fine">Sources: EAD groundwater feature (2021); FAO Irrigation and Drainage Paper 29 (Water quality for agriculture); FAO date palm production guide (salt tolerance).</p>
+    </div>
+  </div>
+</section>
+
+<script src="salt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
