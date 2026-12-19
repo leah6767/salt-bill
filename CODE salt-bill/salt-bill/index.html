@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Salt Bill</title>
+<meta name="description" content="A daily bill for the salt a date farm pours onto its own palms, and one clear instruction for the worker at the pump.">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* VOICE: confident and plain, a farm's own utility bill. IDEA: a bill for salt, set like a club poster.
+   PICTURE: Al Dhafra farm photo beside huge wide type; a pile of 50 kg sacks. COLOUR: white, ink, Liwa sky blue, sun yellow.
+   TYPE: Archivo expanded for display, Archivo for text. LAYOUT: login, setup, then an app shell with Today, Bill, Stats, History, Settings. */
+:root{--ink:#0d0d0d;--paper:#fff;--mist:#f2f4f6;--line:#e2e5e9;--mute:#5d646d;--sky:#2f7fc6;--sky-d:#174d86;--sky-l:#d8e9f7;--sun:#f3c42f;--sun-d:#c99a0c;--warn:#c8372a;--ok:#1f8a4c;--wa:#25d366;--wa-d:#128c7e;--wa-top:#075e54;--wa-bg:#ece5dd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.x{font-stretch:125%;text-transform:uppercase;font-weight:400;letter-spacing:-.01em;line-height:.95;margin:0}
+p{margin:.45em 0}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:99px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font:600 15px/1 Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:13px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select,textarea{font:16px Archivo,system-ui,sans-serif;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:var(--ink)}
+input[type=range]{accent-color:var(--sky);padding:0;border:0}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+.fine{font-size:13px;color:var(--mute)}
+.err{color:var(--warn);font-size:14px;font-weight:600;min-height:1.2em;margin:8px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--mist);color:var(--mute)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.seg{display:inline-flex;background:var(--mist);border-radius:99px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;min-height:38px;padding:0 16px;border-radius:99px;font:600 14px Archivo,system-ui,sans-serif;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fade{animation:fade .3s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<style>
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
+@media(max-width:860px){.auth{grid-template-columns:1fr}}
+.auth .pic{position:relative;overflow:hidden;background:var(--sky);min-height:320px}
+.auth .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;animation:drift 18s ease-out forwards;transform:scale(1.05)}
+@keyframes drift{to{transform:scale(1)}}
+.auth .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,40,80,.25),transparent 40%,rgba(0,0,0,.2))}
+.logo-box{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);border:1.5px solid #fff;color:#fff;padding:22px 28px;text-align:center;font-stretch:112%;font-weight:300;text-transform:uppercase;font-size:clamp(30px,3.6vw,48px);line-height:.98}
+.auth .pic .credit{position:absolute;z-index:2;left:16px;bottom:14px;color:#fff;font-size:12px;opacity:.85}
+.auth .side{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,4vw,56px) clamp(20px,5vw,80px)}
+.auth .kicker{align-self:flex-end;max-width:30ch;font-size:15px;line-height:1.45;text-align:right}
+@media(max-width:860px){.auth .kicker{display:none}}
+.auth h1{font-size:clamp(44px,6.2vw,96px);margin:24px 0 10px}
+.auth form{max-width:440px;margin-top:18px}
+.auth .switch{margin-top:16px;font-size:15px}
+.auth .switch button{background:none;border:0;padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--ink)}
+.demo-line{display:flex;gap:10px;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+</style>
+<section id="v-auth" class="auth" hidden>
+  <div class="pic">
+    <img src="images/farm-liwa.jpg" alt="Rows of crops under a vine arch on a farm in Al Dhafra, under a clear blue sky">
+    <div class="logo-box" aria-hidden="true">The<br>Salt<br>Bill</div>
+    <span class="credit">A farm in Al Dhafra</span>
+  </div>
+  <div class="side">
+    <p class="kicker">A daily salt bill for date farms, and one clear instruction for the worker at the pump.</p>
+    <div>
+      <h1 class="x" id="authTitle">Welcome<br>back</h1>
+      <p class="fine" id="authSub" style="font-size:16px">Sign in to see tonight's salt bill.</p>
+      <form id="authForm" novalidate>
+        <div id="nameRow" hidden><label for="aName">Your name</label><input id="aName" autocomplete="name"></div>
+        <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" placeholder="you@farm.ae">
+        <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+        <p class="err" id="authErr" role="alert"></p>
+        <button class="btn wide" id="authBtn" type="submit">Sign in</button>
+        <p class="switch" id="authSwitch"></p>
+      </form>
+      <div class="demo-line"><button class="btn ghost sm" id="demoBtn" type="button">Open the demo farm</button><span class="fine">Or sign in with <b>demo@saltbill.farm</b> and <b>demo1234</b>.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETUP ================= -->
+<style>
+.setup{min-height:100vh;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:900px){.setup{grid-template-columns:1fr}}
+.setup aside{background:var(--sky-d);color:#fff;padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;gap:28px;position:relative;overflow:hidden}
+.setup aside img{position:absolute;inset:auto 0 0 0;width:100%;height:45%;object-fit:cover;opacity:.35;mask-image:linear-gradient(transparent,#000 60%);-webkit-mask-image:linear-gradient(transparent,#000 60%)}
+@media(max-width:900px){.setup aside img{display:none}}
+.mark{display:inline-block;font-stretch:125%;font-weight:500;text-transform:uppercase;letter-spacing:.02em;border:1.5px solid currentColor;padding:6px 10px;font-size:13px;line-height:1;text-decoration:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative}
+.steps li{display:flex;gap:14px;align-items:center;font-size:17px;color:#9fc0e2}
+.steps li span{width:34px;height:34px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.steps li.on{color:#fff}.steps li.on span{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.steps li.done{color:#fff}.steps li.done span{background:#fff;color:var(--sky-d)}
+.setup main{padding:clamp(28px,5vw,72px) clamp(20px,5vw,80px);max-width:820px}
+.setup h2{font-size:clamp(34px,4.4vw,60px);margin-bottom:10px}
+.wellcard,.reccard{border:1.5px solid var(--line);border-radius:16px;padding:30px 18px 16px;margin-top:14px;position:relative}
+.wellcard .rm,.reccard .rm{position:absolute;right:10px;top:10px;border:0;background:var(--mist);border-radius:99px;min-height:32px;padding:0 12px;font:600 12px Archivo,sans-serif;cursor:pointer}
+.nav-btns{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.hint{background:var(--mist);border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+</style>
+<section id="v-setup" class="setup" hidden>
+  <aside>
+    <span class="mark">The Salt Bill</span>
+    <div><h2 class="x" style="font-size:clamp(30px,3.4vw,46px);color:#fff">Set up<br>your farm</h2><p style="color:#c9dcf0">Three steps. You can change all of it later in Settings.</p></div>
+    <ol class="steps" id="stepList"><li data-s="1"><span>1</span>The farm</li><li data-s="2"><span>2</span>The wells</li><li data-s="3"><span>3</span>Who gets the messages</li></ol>
+    <img src="images/field-rows.jpg" alt="">
+  </aside>
+  <main id="setupMain"></main>
+</section>
+
+<!-- ================= APP SHELL ================= -->
+<style>
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+@media(max-width:900px){.shell{grid-template-columns:1fr}}
+.sidebar{background:var(--ink);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+@media(max-width:900px){.sidebar{display:none}}
+.sidebar .farm{font-size:14px;color:#aeb4bb;padding:0 8px}
+.sidebar .farm b{display:block;color:#fff;font-size:16px}
+.snav{display:grid;gap:4px}
+.snav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;text-decoration:none;font-weight:500;color:#d3d7dc}
+.snav a:hover{background:#1c1c1c;color:#fff}
+.snav a.on{background:#fff;color:var(--ink)}
+.snav svg{width:20px;height:20px;flex:none}
+.sidebar .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #262626;font-size:14px}
+.ava{width:34px;height:34px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-weight:700;flex:none}
+.sidebar .me button{margin-left:auto;background:none;border:1px solid #3a3a3a;color:#d3d7dc;border-radius:99px;min-height:32px;padding:0 10px;font:600 12px Archivo,sans-serif;cursor:pointer}
+.topbar{display:none}
+@media(max-width:900px){.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);z-index:30}}
+.tabbar{display:none}
+@media(max-width:900px){.tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;text-decoration:none;color:var(--mute);padding:4px 0}
+.tabbar a.on{color:var(--ink)}.tabbar svg{width:22px;height:22px}}
+.content{padding:clamp(22px,3.4vw,48px) clamp(16px,3.6vw,56px) 120px;max-width:1240px;width:100%}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.pagehead h1{font-size:clamp(38px,5vw,72px)}
+.pagehead p{color:var(--mute);margin:8px 0 0}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:22px}
+.card h3{font-stretch:125%;text-transform:uppercase;font-weight:400;font-size:20px;margin:0 0 4px}
+.sample{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--sun);color:var(--ink);vertical-align:middle}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw;border-left:5px solid var(--sun)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.toast{bottom:84px}}
+</style>
+<div id="v-app" class="shell" hidden>
+  <aside class="sidebar">
+    <span class="mark" style="align-self:flex-start">The Salt Bill</span>
+    <div class="farm"><b id="sbFarm"></b><span id="sbPalms"></span></div>
+    <nav class="snav" id="snav"></nav>
+    <div class="me"><span class="ava" id="sbAva"></span><span id="sbName"></span><button id="signOut" type="button">Sign out</button></div>
+  </aside>
+  <div>
+    <div class="topbar"><span class="mark">The Salt Bill</span><span class="ava" id="tbAva" title="Account"></span></div>
+    <main class="content" id="content"></main>
+  </div>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<!-- page styles -->
+<style>
+/* today */
+.today{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:20px;align-items:start}
+@media(max-width:1000px){.today{grid-template-columns:1fr}}
+.entry{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px}
+.entry .wh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.entry .wh b{font-stretch:120%;text-transform:uppercase;font-weight:500;font-size:17px}
+.run{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr) 44px;gap:10px;align-items:end;margin-top:6px}
+@media(max-width:620px){.run{grid-template-columns:1fr 1fr}.run .del{grid-column:2;justify-self:end}}
+.run .del{min-height:46px;border:1.5px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-size:18px;color:var(--mute)}
+.addrun{background:none;border:0;padding:8px 0 0;font:600 14px Archivo,sans-serif;color:var(--sky-d);cursor:pointer}
+.preview{position:sticky;top:20px;background:var(--sky);color:#fff;border-radius:18px;padding:24px;overflow:hidden}
+.preview .big{font-stretch:125%;font-size:clamp(56px,6vw,88px);line-height:.9;letter-spacing:-.03em}
+.preview .row{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.25);padding:9px 0;font-size:15px}
+.preview .row b{font-weight:600}
+.preview .btn{margin-top:16px}
+/* bill */
+.billbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.billbar select{width:auto;min-width:200px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:18px}
+.billgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
+@media(max-width:1000px){.billgrid{grid-template-columns:1fr}}
+.receipt{background:#fff;border:1.5px solid var(--ink);padding:24px 26px 20px;position:relative;margin-bottom:12px}
+.receipt::after{content:"";position:absolute;left:-1.5px;right:-1.5px;bottom:-11px;height:11px;background:radial-gradient(circle at 7px -1px,transparent 7px,var(--ink) 7.5px,var(--ink) 9px,#fff 9.5px) -1px 0/14px 11px repeat-x}
+.receipt .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1.5px solid var(--ink);padding-bottom:12px}
+.receipt .hd b{font-stretch:125%;text-transform:uppercase;font-weight:500;font-size:18px}
+.receipt .hd span{font-size:13px;color:var(--mute);text-align:right}
+.amount{display:flex;align-items:baseline;gap:12px;margin:16px 0 4px;flex-wrap:wrap}
+.amount .n{font-stretch:125%;font-size:clamp(60px,7.6vw,104px);line-height:.9;letter-spacing:-.03em}
+.amount .u{font-stretch:115%;font-size:20px;text-transform:uppercase}
+.status{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--sky-l);color:var(--sky-d);margin-bottom:6px}
+.status.base{background:var(--mist);color:var(--mute)}
+.status.todo{background:#fff4cf;color:#7a5b00}
+.lines{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.lines td{padding:9px 0;border-top:1px dashed #c9ced4}
+.lines td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.lines tr.tot td{border-top:1.5px solid var(--ink);font-weight:700}
+.warn{margin-top:12px;padding:11px 13px;border-radius:10px;background:#fbe9e7;color:var(--warn);font-size:14px;font-weight:600}
+.pile{background:var(--sky);color:#fff;padding:24px 26px;display:flex;flex-direction:column;border-radius:4px;position:relative;overflow:hidden}
+.pile h3{font-stretch:125%;text-transform:uppercase;font-weight:400;font-size:clamp(26px,3vw,38px);line-height:1;margin:0 0 6px}
+.pile p{color:#dbeaf8;margin:0 0 14px;max-width:48ch}
+.sacks{--s:48px;display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:4px 8px;align-content:flex-start;flex:1;min-height:200px;padding-top:10px}
+.sack{width:var(--s);height:calc(var(--s)*1.24);animation:pop .35s ease-out both;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18))}
+@keyframes pop{from{transform:translateY(10px);opacity:0}}
+.pkey{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin-top:14px;color:#e8f1fa}
+.pkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;background:#fff}.pkey i.y{background:var(--sun)}
+.plan{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--sun);border-radius:18px;padding:22px 24px}
+@media(max-width:700px){.plan{grid-template-columns:1fr}}
+.plan h3{font-stretch:125%;text-transform:uppercase;font-weight:400;font-size:22px;margin:0 0 6px}
+.plan ul{margin:0;padding-left:18px}
+/* stats */
+.statsband{background:var(--sky-d);color:#fff;border-radius:22px;padding:clamp(20px,3vw,36px)}
+.statsband h2{font-size:clamp(32px,4.4vw,60px)}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.18);margin:22px 0}
+@media(max-width:760px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.score div{background:var(--sky-d);padding:16px}
+.score b{display:block;font-stretch:125%;font-weight:400;font-size:clamp(26px,3.2vw,42px);line-height:1}
+.score span{font-size:13px;color:#c9dcf0}
+.score .good b{color:var(--sun)}
+.fig{position:relative;height:300px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:860px){.insights{grid-template-columns:1fr}}
+.insights .card b{display:block;font-stretch:125%;font-size:30px;font-weight:400;line-height:1.05;margin:6px 0 2px}
+/* history */
+.tablewrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:16px}
+table.hist{width:100%;border-collapse:collapse;font-size:15px;min-width:720px}
+table.hist th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:12px 14px;border-bottom:1.5px solid var(--line);background:var(--mist)}
+table.hist td{padding:12px 14px;border-bottom:1px solid var(--line)}
+table.hist td.n,table.hist th.n{text-align:right;white-space:nowrap}
+table.hist tr:last-child td{border-bottom:0}
+table.hist tr:hover td{background:#fafbfc}
+.hist .act{display:flex;gap:6px;justify-content:flex-end}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--mute)}.dot.b{background:var(--sky)}
+/* settings */
+.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1000px){.settings{grid-template-columns:1fr}}
+/* empty */
+.empty{text-align:center;padding:48px 20px}
+</style>
+
+<!-- ================= WHATSAPP ================= -->
+<style>
+.fab{position:fixed;right:22px;bottom:22px;z-index:60;width:64px;height:64px;border-radius:50%;border:0;background:var(--wa);color:#fff;cursor:pointer;box-shadow:0 12px 28px -8px rgba(18,140,126,.7);display:grid;place-items:center;transition:transform .2s}
+.fab:hover{transform:scale(1.06)}
+.fab svg{width:32px;height:32px}
+.fab .badge{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;border-radius:11px;background:var(--warn);color:#fff;font:700 12px/22px Archivo,sans-serif;padding:0 6px;border:2px solid #fff}
+@media(max-width:900px){.fab{bottom:84px;right:16px;width:58px;height:58px}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--wa-bg);z-index:80;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 40px -20px rgba(0,0,0,.4)}
+.drawer.on{transform:none}
+.drawer .dh{background:var(--wa-top);color:#fff;padding:18px 18px 14px;display:flex;gap:12px;align-items:flex-start}
+.drawer .dh h2{font-size:22px;color:#fff;margin:0}
+.drawer .dh p{margin:2px 0 0;font-size:13px;color:#cfe7e2}
+.drawer .dh button{margin-left:auto;background:rgba(255,255,255,.15);border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+.drawer .db{overflow:auto;padding:14px;display:grid;gap:12px;align-content:start;flex:1}
+.drawer .df{padding:12px 14px;background:#fff;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rec{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.rec .top{display:flex;gap:10px;align-items:center}
+.rec .top .ava{width:38px;height:38px}
+.rec .top b{display:block;font-size:15px}
+.rec .top small{color:var(--mute);font-size:12px}
+.rec .sent{margin-left:auto;font-size:12px;font-weight:700;color:var(--ok);white-space:nowrap}
+.rec .msg{background:#dcf8c6;border-radius:10px 2px 10px 10px;padding:9px 11px;margin:10px 0;white-space:pre-wrap;font-size:14px;line-height:1.5}
+.rec .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.wa.done{background:#fff;color:var(--wa-d);border-color:var(--wa)}
+</style>
+<button class="fab" id="fab" type="button" aria-label="Send tonight's messages on WhatsApp" hidden>
+  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4C9.4 4 4 9.2 4 15.6c0 2.3.7 4.5 1.9 6.3L4.5 27.5l5.8-1.5c1.7.9 3.7 1.4 5.7 1.4 6.6 0 12-5.2 12-11.6S22.6 4 16 4z" fill="#fff"/><path d="M12.2 10.6c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.3 2.6 4.1 6.4 5.6 3.2 1.2 3.8 1 4.5.9.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.7.2-1.8-.1-.2-.4-.3-.8-.5l-2.6-1.3c-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3.1-1.9-1.1-1-1.9-2.3-2.1-2.7-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.3.1-.5 0-.7l-1.1-2.3z" fill="#25d366"/></svg>
+  <span class="badge" id="fabBadge" hidden>0</span>
+</button>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="dTitle">
+  <div class="dh"><div><h2 id="dTitle">Tonight's messages</h2><p id="dSub"></p></div><button id="dClose" type="button" aria-label="Close">✕</button></div>
+  <div class="db" id="dBody"></div>
+  <div class="df"><span class="fine" id="dFoot"></span><button class="btn ghost sm" id="dManage" type="button">Manage recipients</button></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="salt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
