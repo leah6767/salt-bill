@@ -2,11 +2,23 @@
 
 Every farm gets a daily bill for the salt it pours on its own date palms.
 
-**Tatweer Hackathon Edition 2 · Track 1: Environment · Status: Milestone 3 working core (prototype).**
+**Tatweer Hackathon Edition 2 · Track 1: Environment · Status: final submission (working prototype).**
+
+## Try it
+
+- **Live app:** https://leah6767.github.io/salt-bill/
+- Press **Open the demo farm**, or sign in with `demo@saltbill.farm` / `demo1234`. You can also create your own account and farm.
+- Suggested path: read the latest bill, go to **Today** and change a pump's minutes, press **Calculate tonight's bill**, then open **Stats**, **History**, and the green WhatsApp button.
+- **Demo video:** a real tester (Glory Maina, BSc Agriculture, Agronomy) using the app, with her feedback at the end: https://drive.google.com/file/d/19M98q7S117dziXFMwlN4Tss4UVTzkf3n/view?usp=sharing
 
 ## The problem
 
 EAD reports that 79% of Abu Dhabi's groundwater is highly saline, 18% brackish and only 3% fresh. Every litre pumped from a salty well leaves its salt behind in the soil. Farmers see water, not salt, and many farms water far more than the palms use, so the damage stays invisible until the soil and the palms decline.
+
+## Who it is for
+
+- **Date farm owners in Al Dhafra** (Liwa and the western region) who irrigate from salty wells and pay for the damage later, in poorer soil and lower yields.
+- **The worker at the pump**, usually from South Asia, who needs one clear instruction in his own language, on the app he already uses (WhatsApp).
 
 ## How the whole project works
 
@@ -19,22 +31,44 @@ The bill does not just say "use less water". Salty water needs some extra water 
 
 ## What works today
 
-- **Salt model (`salt.js`):** salt (kg) = litres × EC (dS/m) × 0.64 ÷ 1000. Runs can be logged as litres (flow sensor) or minutes (runtime × pump flow). A probe EC reading overrides the well's default EC. The 0.64 factor is calibrated per well against one lab test.
-- **What the palms need:** palm water use ÷ (1 − leaching fraction). The leaching fraction comes from FAO Irrigation and Drainage Paper 29: ECw / (5 ECe − ECw) for bubbler or basin irrigation, and ECw / (2 × max ECe) for drip, with date palm ECe 4.0 dS/m (100% yield), 6.8 (90%), 10.9 (75%) and max 32. Water too salty for the chosen yield is flagged rather than producing nonsense.
-- **Tomorrow's plan:** meets the need from the freshest well first, caps each pump's minutes, spills over to the next well, rounds to 5 minutes, says "after sunset only", adds "skip the afternoon cycle" if today had an afternoon run, and says when the wells cannot supply the need.
-- **Messages:** owner bill in English and Arabic; worker voice-note script in six languages, played with the phone's own speech voices when it has them.
-- **Weekly score:** baseline week vs bill week, in kg per day, % saved and kg kept off the soil.
-- **Data in and out:** a simulated 14-day probe log (adjustable habit and follow-through), paste a real probe log as CSV, download the daily log as CSV.
-- **Tester feedback form** that saves on the device and copies the answers to send to the team.
-- **24 automated tests** (`node test.js`).
-- **Probe firmware draft** for ESP32 in `firmware/salt_probe.ino`. It writes the same CSV format the app reads.
+The Salt Bill is now a working web app:
+
+- **Sign in / create account.** Accounts and farm data are saved in the browser (no server yet). "Open the demo farm" signs in to a farm with two weeks of history.
+- **First-time setup in 3 steps:** the farm (name, area, palms, irrigation, palm water use, yield target), the wells (salinity and pump flow, up to 4), and who gets the messages (owner and workers, phone number and language). New farms start with two weeks of sample history, marked "Sample".
+- **Today:** enter each pump run as minutes or litres, start time and the day's EC. The bill builds live as you type; "Calculate tonight's bill" saves the day.
+- **Bill:** kg of salt, water pumped vs needed (with flushing water), % over, avoidable salt, a pile of 50 kg sacks, and tomorrow's instruction.
+- **WhatsApp:** a floating WhatsApp button on every screen opens tonight's messages for every recipient: the owner's bill (English or Arabic) and each worker's instruction in his language. "Send on WhatsApp" opens WhatsApp with the message written, one recipient at a time, and the app ticks off who has been sent.
+- **Stats:** salt per day before and with bills, % saved, kg kept off the soil each week, a chart (tap a bar to open that bill), overwatering before and after, best day.
+- **History:** every day logged, with Bill, Edit and Remove, CSV download, and probe-log CSV import.
+- **Settings:** farm, wells, recipients and account.
+- **Salt model (`salt.js`):** salt (kg) = litres x EC (dS/m) x 0.64 / 1000; need = palm use / (1 - leaching fraction) from FAO Irrigation and Drainage Paper 29 and date palm salt tolerance; tomorrow's plan uses the freshest well first, after sunset, no afternoon cycle. 24 automated tests (`node test.js`).
+- **Probe firmware draft** for ESP32 in `firmware/salt_probe.ino`, writing the same CSV the app imports.
+
+## Changes since Milestone 3
+
+- Rebuilt the single-page calculator into a full app: sign-up and sign-in, 3-step farm setup, daily entry by minutes **or** litres with a live preview, tonight's bill, results, history (edit, remove, CSV export, probe import) and settings.
+- WhatsApp is now built in: one message per recipient (owner's bill, each worker's instruction in his language), opened in WhatsApp with one tap and ticked off when sent.
+- Tested again with a real user, recorded on video (see `TESTING.md`).
+
+## Tested with real users
+
+- **Round 2 (19 December):** Glory Maina, BSc Agriculture (Agronomy), used the live app unaided, from sign-up to sending the worker's instruction on WhatsApp. Her words: *"Seeing the water turn into kilograms of salt really surprised me … I really highly recommend to use this, as it simplifies work."*
+- **Round 1 (Milestone 3):** five student testers used the live link and found it easy to use and visually appealing.
+- **What we learned:** turning water into kilograms of salt is the moment that lands; the flow from entry to bill to WhatsApp needed no explanation; sending through WhatsApp means the message reaches the worker in the app he already uses. Full notes in `TESTING.md`.
+
+## Who runs it, what it costs, who benefits
+
+- **Who runs it:** the farm owner or manager sets it up once (farm, wells, who gets messages). After that, the daily entry takes under a minute, or happens automatically once a probe is on the well.
+- **What it costs:** the app runs in any browser and is hosted free on GitHub Pages. Messages go through the farm's own WhatsApp, so there is no messaging fee. The probe uses off-the-shelf parts (ESP32 board, EC sensor, flow sensor); its cost per well is still to be confirmed in a field trial.
+- **Who benefits:** the owner (less salt in the soil, less pumping, healthier palms), the worker (one clear instruction in his language), and the region's groundwater (less pumped water wasted).
 
 ## What is simulated or not built yet
 
-- **The probe readings are simulated.** The demo replays 14 days for a 300-palm farm with two wells (EC 6.5 and 9.5 dS/m): 7 days of normal habits (about 2.2 times the need), then 7 days of bills where the worker follows the instruction on about 70% of days. These are assumptions, not results.
+- **Accounts are stored in the browser**, not on a server. Messages open in WhatsApp for the user to press send; sending automatically at 8 pm needs the WhatsApp Business API.
+- **The sample history is simulated.** The demo replays 14 days for a 300-palm farm with two wells (EC 6.5 and 9.5 dS/m): 7 days of normal habits (about 2.2 times the need), then 7 days of bills where the worker follows the instruction on about 70% of days. These are assumptions, not results.
 - **Placeholders, measured per farm:** palm water use (120 L/day default; it changes by season), pump flows and the evening start time.
 - **Draft translations:** every non-English line must be checked by a native speaker.
-- **Not built:** the probe on a real well (firmware drafted, not yet flashed or calibrated), WhatsApp sending, and a server that receives probe data.
+- **Not built:** the probe on a real well (firmware drafted, not yet flashed or calibrated), automatic WhatsApp sending, and a server that receives probe data.
 
 ## Run it
 
@@ -71,8 +105,7 @@ date,well,minutes,litres,ec,start
 | `test.js` | 24 automated tests |
 | `build_single.py` | Builds `dist/salt-bill.html` |
 | `firmware/salt_probe.ino` | ESP32 probe sketch (draft) |
-| `TESTING.md` | Tester script and results log |
-| `SUBMISSION_DRAFT.md` | Draft Milestone 3 text, with blanks for real tester results |
+| `TESTING.md` | Real user tests and what we learned |
 
 ## Sources
 
