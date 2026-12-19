@@ -4,6 +4,8 @@ Every farm gets a daily bill for the salt it pours on its own date palms.
 
 **Tatweer Hackathon Edition 2 · Track 1: Environment · Status: final submission (working prototype).**
 
+> **Judges:** start with [`JUDGES.md`](JUDGES.md): how to try it, a data-flow diagram, technical notes, what is new, and what is real versus simulated.
+
 ## Try it
 
 - **Live app:** https://leah6767.github.io/salt-bill/
