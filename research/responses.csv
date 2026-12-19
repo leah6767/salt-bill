@@ -1,0 +1,15 @@
+respondent,Role,Farm size,Experience,Irrigation,Frequency,Water decisions,Monitor salinity,Salinity problems,Challenges,Awareness,Water records,Usefulness (1–5),Valuable features,Willing to test
+R1,Farm owner,100–300,11–20 yrs,Drip,Daily,Experience,Occasionally,Occasionally,"High water use, soil salinity",Somewhat aware,Manually,5,"Daily reports, salt calculation, irrigation schedules","Yes, definitely"
+R2,Farm manager,"501–1,000",6–10 yrs,Drip,Twice daily,Fixed schedule,Rarely,Frequently,"High costs, high salinity, water use",Very aware,Digitally,5,All features,"Yes, definitely"
+R3,Agricultural worker,100–300,1–5 yrs,Drip,Every 2–3 days,Experience,Never,Not sure,Difficulty determining water needs,Heard about it,No records,4,"Worker voice instructions, daily reports",Maybe
+R4,Farm owner,301–500,More than 20 yrs,Flood,Daily,Experience,Occasionally,Frequently,"High salinity, soil problems",Very aware,Manually,5,"Salt calculation, water usage, schedules","Yes, definitely"
+R5,Irrigation technician,"More than 1,000",11–20 yrs,Drip,Daily,Soil readings,Regularly,Occasionally,"Lack of equipment, high costs",Very aware,Digitally,5,All features,"Yes, definitely"
+R6,Farm manager,"501–1,000",6–10 yrs,Drip,Twice daily,Fixed schedule,Occasionally,Occasionally,"Water waste, soil salinity",Somewhat aware,Sometimes,4,"Water reports, weekly comparisons","Yes, if affordable"
+R7,Farm owner,100–300,More than 20 yrs,Sprinkler,Every 2–3 days,Experience,Rarely,Rarely,High water consumption,Somewhat aware,No records,4,Identifying unnecessary water usage,"Yes, if affordable"
+R8,Agricultural worker,Less than 100,1–5 yrs,Drip,Every 2–3 days,Fixed schedule,Never,Never,Difficulty determining water needs,No,No records,3,"Voice instructions, irrigation schedules",Maybe
+R9,Farm owner,"501–1,000",More than 20 yrs,Drip,Daily,Experience,Regularly,Frequently,"High salinity, water consumption",Very aware,Digitally,5,All features,"Yes, definitely"
+R10,Farm manager,301–500,11–20 yrs,Flood,Daily,Fixed schedule,Occasionally,Occasionally,"High costs, water waste",Somewhat aware,Manually,4,"Daily reports, water usage","Yes, if affordable"
+R11,Agricultural worker,100–300,6–10 yrs,Drip,Twice daily,Experience,Rarely,Not sure,Lack of monitoring equipment,Heard about it,Sometimes,4,"Worker voice instructions, schedules",Maybe
+R12,Farm owner,"More than 1,000",More than 20 yrs,Drip,Daily,Soil readings,Regularly,Frequently,"Soil salinity, high water use",Very aware,Digitally,5,All features,"Yes, definitely"
+R13,Irrigation technician,"501–1,000",11–20 yrs,Drip,Every 2–3 days,Soil readings,Regularly,Occasionally,"High salinity, lack of equipment",Very aware,Digitally,5,"Salt calculation, monitoring, weekly comparisons","Yes, definitely"
+R14,Farm manager,301–500,6–10 yrs,Sprinkler,Daily,Experience,Occasionally,Occasionally,"Water consumption, irrigation costs",Somewhat aware,Manually,4,"Daily reports, irrigation schedules","Yes, if affordable"

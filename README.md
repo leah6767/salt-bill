@@ -50,6 +50,13 @@ The Salt Bill is now a working web app:
 - WhatsApp is now built in: one message per recipient (owner's bill, each worker's instruction in his language), opened in WhatsApp with one tap and ticked off when sent.
 - Tested again with a real user, recorded on video (see `TESTING.md`).
 
+## Farm survey (14 responses)
+
+We surveyed 14 date palm farm owners, managers, workers and irrigation technicians about irrigation and salinity. **13 of 14** rated The Salt Bill useful (4 or 5 out of 5), **11 of 14** would test it on their farm, and **10 of 14** have had soil salinity problems while only 4 check their water's salinity regularly.
+
+- **Results and charts:** https://leah6767.github.io/salt-bill/research/
+- Questionnaire, raw answers and notes: [`research/`](research/)
+
 ## Tested with real users
 
 - **Round 2 (19 December):** Glory Maina, BSc Agriculture (Agronomy), used the live app unaided, from sign-up to sending the worker's instruction on WhatsApp. Her words: *"Seeing the water turn into kilograms of salt really surprised me … I really highly recommend to use this, as it simplifies work."*
